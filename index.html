@@ -7,21 +7,16 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #c9d1d9; min-height: 100vh; }
-        
         .header { background: #161b22; padding: 20px; border-bottom: 1px solid #30363d; }
         .header h1 { color: #58a6ff; font-size: 24px; }
-        
         .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
-        
         .config-panel { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
         .config-panel h2 { color: #58a6ff; margin-bottom: 15px; font-size: 18px; }
-        
         .form-row { display: flex; gap: 15px; flex-wrap: wrap; align-items: end; }
         .form-group { flex: 1; min-width: 150px; }
         .form-group label { display: block; margin-bottom: 5px; color: #8b949e; font-size: 14px; }
         .form-group input { width: 100%; padding: 10px; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; color: #c9d1d9; font-size: 14px; }
         .form-group input:focus { outline: none; border-color: #58a6ff; }
-        
         .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
         .btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s; }
         .btn:hover { transform: translateY(-1px); }
@@ -33,7 +28,6 @@
         .btn-restart:hover { background: #bb8009; }
         .btn-clear { background: #30363d; color: #c9d1d9; }
         .btn-clear:hover { background: #3d444d; }
-        
         .status-bar { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
         .status-item { display: flex; align-items: center; gap: 8px; }
         .status-dot { width: 10px; height: 10px; border-radius: 50%; }
@@ -41,23 +35,26 @@
         .status-dot.success { background: #3fb950; }
         .status-dot.failed { background: #f85149; }
         .status-dot.idle { background: #8b949e; }
-        
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-        
-        .main-content { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+        .main-content { display: grid; grid-template-columns: 350px 1fr; gap: 20px; }
         @media (max-width: 900px) { .main-content { grid-template-columns: 1fr; } }
-        
-        .file-list { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 15px; max-height: 600px; overflow-y: auto; }
-        .file-list h3 { color: #58a6ff; margin-bottom: 10px; font-size: 16px; }
-        
-        .log-panel { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 15px; }
-        .log-panel h3 { color: #58a6ff; margin-bottom: 10px; font-size: 16px; }
+        .panel { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 15px; }
+        .panel h3 { color: #58a6ff; margin-bottom: 10px; font-size: 16px; }
         .log-content { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 15px; height: 500px; overflow-y: auto; font-family: 'Consolas', monospace; font-size: 13px; line-height: 1.6; }
         .log-line { white-space: pre-wrap; word-break: break-all; }
         .log-line.error { color: #f85149; }
         .log-line.success { color: #3fb950; }
         .log-line.info { color: #58a6ff; }
-        
+        .log-line.header { color: #f0883e; font-weight: bold; }
+        .file-list { max-height: 500px; overflow-y: auto; }
+        .file-item { padding: 10px 12px; border-radius: 4px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 13px; border: 1px solid transparent; }
+        .file-item:hover { background: #21262d; border-color: #30363d; }
+        .file-item.active { background: #1f6feb33; border-color: #58a6ff; }
+        .file-num { color: #58a6ff; font-weight: bold; margin-right: 8px; }
+        .file-status { font-size: 11px; padding: 2px 6px; border-radius: 3px; }
+        .file-status.success { background: #238636; color: white; }
+        .file-status.failed { background: #da3633; color: white; }
+        .file-status.running { background: #9e6a03; color: white; }
         .token-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; }
         .token-modal.show { display: flex; }
         .token-box { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 30px; max-width: 500px; width: 90%; }
@@ -65,23 +62,33 @@
         .token-box p { color: #8b949e; margin-bottom: 15px; font-size: 14px; }
         .token-box input { width: 100%; padding: 10px; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; color: #c9d1d9; margin-bottom: 15px; }
         .token-box .btn { width: 100%; }
-        
         .repo-input { margin-bottom: 15px; }
         .repo-input label { display: block; margin-bottom: 5px; color: #8b949e; font-size: 14px; }
         .repo-input input { width: 100%; padding: 10px; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; color: #c9d1d9; }
+        .summary { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 15px; margin-bottom: 15px; text-align: center; }
+        .summary h4 { color: #58a6ff; margin-bottom: 10px; }
+        .summary-stats { display: flex; justify-content: center; gap: 20px; }
+        .stat { text-align: center; }
+        .stat-num { font-size: 24px; font-weight: bold; }
+        .stat-num.green { color: #3fb950; }
+        .stat-num.red { color: #f85149; }
+        .stat-label { font-size: 12px; color: #8b949e; }
+        .view-buttons { display: flex; gap: 5px; margin-top: 10px; flex-wrap: wrap; }
+        .view-btn { padding: 5px 10px; font-size: 12px; background: #21262d; border: 1px solid #30363d; color: #c9d1d9; border-radius: 4px; cursor: pointer; }
+        .view-btn:hover { background: #30363d; }
+        .view-btn.active { background: #1f6feb; border-color: #58a6ff; }
     </style>
 </head>
 <body>
     <div class="header">
         <h1>Python Runner Dashboard</h1>
     </div>
-    
     <div class="container">
         <div class="config-panel">
             <h2>Configuration</h2>
             <div class="repo-input">
                 <label>GitHub Repository (owner/repo)</label>
-                <input type="text" id="repo" placeholder="e.g. akshitkumarofficial7-ux/DDOS" value="">
+                <input type="text" id="repo" placeholder="e.g. akshitkumarofficial7-ux/DDOS">
             </div>
             <div class="form-row">
                 <div class="form-group">
@@ -100,7 +107,6 @@
                 </div>
             </div>
         </div>
-        
         <div class="status-bar">
             <div class="status-item">
                 <span class="status-dot idle" id="statusDot"></span>
@@ -113,60 +119,71 @@
                 <button class="btn btn-clear" onclick="showTokenModal()" style="padding: 5px 10px; font-size: 12px;">Set Token</button>
             </div>
         </div>
-        
         <div class="main-content">
-            <div class="file-list">
-                <h3>Logs</h3>
+            <div class="panel">
+                <h3>Files (click to view log)</h3>
+                <div class="summary" id="summary" style="display:none;">
+                    <h4>Results</h4>
+                    <div class="summary-stats">
+                        <div class="stat"><div class="stat-num" id="totalStat">0</div><div class="stat-label">Total</div></div>
+                        <div class="stat"><div class="stat-num green" id="successStat">0</div><div class="stat-label">Success</div></div>
+                        <div class="stat"><div class="stat-num red" id="failedStat">0</div><div class="stat-label">Failed</div></div>
+                    </div>
+                </div>
+                <div class="view-buttons">
+                    <button class="view-btn active" onclick="filterFiles('all')">All</button>
+                    <button class="view-btn" onclick="filterFiles('success')">Success</button>
+                    <button class="view-btn" onclick="filterFiles('failed')">Failed</button>
+                </div>
+                <div class="file-list" id="fileList"></div>
+            </div>
+            <div class="panel">
+                <h3 id="logTitle">Logs - Select a file</h3>
                 <div class="log-content" id="logContent">
                     <div class="log-line info">Welcome to Python Runner Dashboard!</div>
                     <div class="log-line info">1. Click "Set Token" and enter your GitHub token</div>
                     <div class="log-line info">2. Enter your repo (owner/repo format)</div>
                     <div class="log-line info">3. Set IP and Port</div>
                     <div class="log-line info">4. Click Start to run all Python files</div>
+                    <div class="log-line info">5. Click on a file number to see its log</div>
                 </div>
             </div>
         </div>
     </div>
-    
     <div class="token-modal" id="tokenModal">
         <div class="token-box">
             <h2>GitHub Token</h2>
-            <p>Create at: <a href="https://github.com/settings/tokens" target="_blank" style="color: #58a6ff;">github.com/settings/tokens</a><br>
-            Select <strong>repo</strong> scope.</p>
+            <p>Create at: <a href="https://github.com/settings/tokens" target="_blank" style="color: #58a6ff;">github.com/settings/tokens</a><br>Select <strong>repo</strong> scope.</p>
             <input type="password" id="githubToken" placeholder="ghp_xxxxxxxxxxxx">
             <button class="btn btn-start" onclick="saveToken()">Save Token</button>
         </div>
     </div>
-
     <script>
         let token = localStorage.getItem('gh_token') || '';
         let repo = localStorage.getItem('gh_repo') || '';
         let pollInterval = null;
+        let fileLogs = {};
+        let fileStatuses = {};
+        let currentRunId = null;
+        let currentFilter = 'all';
         
         document.getElementById('githubToken').value = token;
         document.getElementById('repo').value = repo;
         
-        function showTokenModal() {
-            document.getElementById('tokenModal').classList.add('show');
-        }
-        
+        function showTokenModal() { document.getElementById('tokenModal').classList.add('show'); }
         function saveToken() {
             token = document.getElementById('githubToken').value;
             localStorage.setItem('gh_token', token);
             document.getElementById('tokenModal').classList.remove('show');
             addLog('Token saved!', 'success');
         }
-        
-        function saveRepo() {
-            repo = document.getElementById('repo').value;
-            localStorage.setItem('gh_repo', repo);
-        }
-        
+        function saveRepo() { repo = document.getElementById('repo').value; localStorage.setItem('gh_repo', repo); }
         document.getElementById('repo').addEventListener('change', saveRepo);
         
-        function addLog(msg, type = 'info') {
-            const logContent = document.getElementById('logContent');
-            const line = document.createElement('div');
+        function addLog(msg, type) {
+            type = type || 'info';
+            var logContent = document.getElementById('logContent');
+            var line = document.createElement('div');
             line.className = 'log-line ' + type;
             line.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
             logContent.appendChild(line);
@@ -178,119 +195,177 @@
             document.getElementById('statusText').textContent = status.charAt(0).toUpperCase() + status.slice(1);
         }
         
+        function showFileLog(fileNum, fileName) {
+            document.getElementById('logTitle').textContent = 'Logs - File #' + fileNum + ': ' + fileName;
+            var logContent = document.getElementById('logContent');
+            logContent.innerHTML = '';
+            
+            if (fileLogs[fileNum]) {
+                var lines = fileLogs[fileNum].split('\n');
+                lines.forEach(function(line) {
+                    var div = document.createElement('div');
+                    div.className = 'log-line';
+                    if (line.indexOf('SUCCESS') >= 0) div.className = 'log-line success';
+                    else if (line.indexOf('FAILED') >= 0) div.className = 'log-line error';
+                    else if (line.indexOf('FILE:') >= 0 || line.indexOf('====') >= 0) div.className = 'log-line header';
+                    div.textContent = line;
+                    logContent.appendChild(div);
+                });
+            } else {
+                addLog('No log available for this file yet', 'info');
+            }
+            
+            document.querySelectorAll('.file-item').forEach(function(el) { el.classList.remove('active'); });
+            var activeEl = document.querySelector('[data-num="' + fileNum + '"]');
+            if (activeEl) activeEl.classList.add('active');
+        }
+        
+        function renderFileList() {
+            var fileList = document.getElementById('fileList');
+            fileList.innerHTML = '';
+            var files = Object.keys(fileLogs).sort(function(a,b) { return parseInt(a) - parseInt(b); });
+            
+            files.forEach(function(num) {
+                var status = fileStatuses[num] || 'unknown';
+                if (currentFilter !== 'all' && status !== currentFilter) return;
+                
+                var item = document.createElement('div');
+                item.className = 'file-item';
+                item.setAttribute('data-num', num);
+                item.onclick = function() { showFileLog(num, fileLogs[num].split('\n')[0].replace('FILE: ', '')); };
+                
+                var name = fileLogs[num] ? fileLogs[num].split('\n')[0].replace('FILE: ', '') : 'File #' + num;
+                var statusClass = status === 'success' ? 'success' : status === 'failed' ? 'failed' : '';
+                
+                item.innerHTML = '<span><span class="file-num">#' + num + '</span>' + name + '</span><span class="file-status ' + statusClass + '">' + status + '</span>';
+                fileList.appendChild(item);
+            });
+        }
+        
+        function filterFiles(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.view-btn').forEach(function(b) { b.classList.remove('active'); });
+            event.target.classList.add('active');
+            renderFileList();
+        }
+        
         async function githubAPI(endpoint, method, body) {
             repo = document.getElementById('repo').value;
-            if (!repo) {
-                addLog('Please enter repository (owner/repo)', 'error');
-                return null;
-            }
-            
-            const headers = {
-                'Authorization': 'token ' + token,
-                'Accept': 'application/vnd.github.v3+json'
-            };
-            
+            if (!repo) { addLog('Enter repository (owner/repo)', 'error'); return null; }
+            var headers = { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github.v3+json' };
             if (body) headers['Content-Type'] = 'application/json';
-            
-            const response = await fetch('https://api.github.com/repos/' + repo + endpoint, {
-                method: method || 'GET',
-                headers: headers,
-                body: body ? JSON.stringify(body) : null
-            });
-            
-            if (!response.ok) {
-                const err = await response.json();
-                addLog('API Error: ' + err.message, 'error');
-                return null;
-            }
-            
+            var response = await fetch('https://api.github.com/repos/' + repo + endpoint, { method: method || 'GET', headers: headers, body: body ? JSON.stringify(body) : null });
+            if (!response.ok) { var err = await response.json(); addLog('API Error: ' + err.message, 'error'); return null; }
             return response.json();
         }
         
         async function startWorkflow() {
-            if (!token) {
-                showTokenModal();
-                return;
-            }
-            
-            const ip = document.getElementById('ipAddress').value;
-            const port = document.getElementById('port').value;
-            
+            if (!token) { showTokenModal(); return; }
+            var ip = document.getElementById('ipAddress').value;
+            var port = document.getElementById('port').value;
             addLog('Starting workflow with IP: ' + ip + ', Port: ' + port, 'info');
             setStatus('running');
-            
-            const result = await githubAPI('/actions/workflows/run-all-python.yml/dispatches', 'POST', {
-                ref: 'main',
-                inputs: {
-                    ip_address: ip,
-                    port: port
-                }
-            });
-            
-            if (result !== null) {
-                addLog('Workflow triggered!', 'success');
-                setTimeout(pollWorkflows, 2000);
-            }
+            var result = await githubAPI('/actions/workflows/run-all-python.yml/dispatches', 'POST', { ref: 'main', inputs: { ip_address: ip, port: port } });
+            if (result !== null) { addLog('Workflow triggered!', 'success'); setTimeout(pollWorkflows, 3000); }
         }
         
         async function stopWorkflow() {
             addLog('Stopping workflow...', 'info');
-            
-            const runs = await githubAPI('/actions/runs?branch=main&status=in_progress&per_page=1');
+            var runs = await githubAPI('/actions/runs?branch=main&status=in_progress&per_page=1');
             if (runs && runs.workflow_runs && runs.workflow_runs.length > 0) {
-                const runId = runs.workflow_runs[0].id;
-                await githubAPI('/actions/runs/' + runId + '/cancel', 'POST');
+                await githubAPI('/actions/runs/' + runs.workflow_runs[0].id + '/cancel', 'POST');
                 addLog('Workflow cancelled', 'success');
                 setStatus('idle');
-            } else {
-                addLog('No running workflow found', 'error');
-            }
+            } else { addLog('No running workflow found', 'error'); }
         }
         
-        async function restartWorkflow() {
-            addLog('Restarting...', 'info');
-            await stopWorkflow();
-            setTimeout(startWorkflow, 2000);
-        }
+        async function restartWorkflow() { await stopWorkflow(); setTimeout(startWorkflow, 2000); }
         
         async function pollWorkflows() {
-            const runs = await githubAPI('/actions/runs?branch=main&per_page=1');
+            var runs = await githubAPI('/actions/runs?branch=main&per_page=1');
             if (runs && runs.workflow_runs && runs.workflow_runs.length > 0) {
-                const run = runs.workflow_runs[0];
+                var run = runs.workflow_runs[0];
                 document.getElementById('workflowId').textContent = '#' + run.id;
+                currentRunId = run.id;
                 
                 if (run.status === 'completed') {
-                    if (run.conclusion === 'success') {
-                        setStatus('success');
-                        addLog('Workflow completed!', 'success');
-                    } else {
-                        setStatus('failed');
-                        addLog('Workflow failed: ' + run.conclusion, 'error');
-                    }
-                    fetchLogs(run.id);
+                    setStatus(run.conclusion === 'success' ? 'success' : 'failed');
+                    addLog('Workflow ' + run.conclusion, run.conclusion === 'success' ? 'success' : 'error');
+                    await fetchLogs(run.id);
                     return;
                 } else if (run.status === 'in_progress') {
                     setStatus('running');
                     addLog('Workflow in progress...', 'info');
+                    await fetchLogs(run.id);
                 }
-                
                 pollInterval = setTimeout(pollWorkflows, 5000);
             }
         }
         
         async function fetchLogs(runId) {
-            const jobs = await githubAPI('/actions/runs/' + runId + '/jobs');
-            if (jobs && jobs.jobs) {
-                for (const job of jobs.jobs) {
-                    for (const step of job.steps) {
-                        addLog('Step: ' + step.name + ' - ' + step.status, 'info');
+            var jobs = await githubAPI('/actions/runs/' + runId + '/jobs');
+            if (!jobs || !jobs.jobs) return;
+            
+            for (var j = 0; j < jobs.jobs.length; j++) {
+                var job = jobs.jobs[j];
+                for (var s = 0; s < job.steps.length; s++) {
+                    var step = job.steps[s];
+                    if (step.name === 'Run files and save logs' && step.conclusion === 'success') {
+                        var logs = await githubAPI('/actions/runs/' + runId + '/jobs/' + job.id + '/logs');
+                        if (logs) {
+                            parseLogs(logs);
+                        }
                     }
                 }
             }
         }
         
+        function parseLogs(logText) {
+            var lines = logText.split('\n');
+            var currentFile = null;
+            var currentContent = '';
+            var fileNum = 0;
+            
+            for (var i = 0; i < lines.length; i++) {
+                var line = lines[i];
+                
+                if (line.indexOf('FILE #') >= 0 && line.indexOf(':') >= 0) {
+                    if (currentFile !== null) {
+                        fileLogs[currentFile] = currentContent;
+                    }
+                    fileNum = parseInt(line.match(/FILE #(\d+)/)[1]);
+                    currentFile = fileNum;
+                    currentContent = line + '\n';
+                    fileStatuses[fileNum] = 'running';
+                } else if (currentFile !== null) {
+                    currentContent += line + '\n';
+                    if (line.indexOf('STATUS: SUCCESS') >= 0) fileStatuses[currentFile] = 'success';
+                    else if (line.indexOf('STATUS: FAILED') >= 0) fileStatuses[currentFile] = 'failed';
+                }
+            }
+            if (currentFile !== null) fileLogs[currentFile] = currentContent;
+            
+            renderFileList();
+            updateSummary();
+        }
+        
+        function updateSummary() {
+            var total = Object.keys(fileLogs).length;
+            var success = Object.values(fileStatuses).filter(function(s) { return s === 'success'; }).length;
+            var failed = Object.values(fileStatuses).filter(function(s) { return s === 'failed'; }).length;
+            
+            document.getElementById('summary').style.display = 'block';
+            document.getElementById('totalStat').textContent = total;
+            document.getElementById('successStat').textContent = success;
+            document.getElementById('failedStat').textContent = failed;
+        }
+        
         function clearLogs() {
             document.getElementById('logContent').innerHTML = '';
+            document.getElementById('fileList').innerHTML = '';
+            document.getElementById('summary').style.display = 'none';
+            fileLogs = {};
+            fileStatuses = {};
             addLog('Logs cleared', 'info');
         }
         
