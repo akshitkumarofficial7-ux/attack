@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Runner Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #c9d1d9; min-height: 100vh; }
+        
+        .header { background: #161b22; padding: 20px; border-bottom: 1px solid #30363d; }
+        .header h1 { color: #58a6ff; font-size: 24px; }
+        
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        
+        .config-panel { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+        .config-panel h2 { color: #58a6ff; margin-bottom: 15px; font-size: 18px; }
+        
+        .form-row { display: flex; gap: 15px; flex-wrap: wrap; align-items: end; }
+        .form-group { flex: 1; min-width: 150px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #8b949e; font-size: 14px; }
+        .form-group input { width: 100%; padding: 10px; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; color: #c9d1d9; font-size: 14px; }
+        .form-group input:focus { outline: none; border-color: #58a6ff; }
+        
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-start { background: #238636; color: white; }
+        .btn-start:hover { background: #2ea043; }
+        .btn-stop { background: #da3633; color: white; }
+        .btn-stop:hover { background: #f85149; }
+        .btn-restart { background: #9e6a03; color: white; }
+        .btn-restart:hover { background: #bb8009; }
+        .btn-clear { background: #30363d; color: #c9d1d9; }
+        .btn-clear:hover { background: #3d444d; }
+        
+        .status-bar { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .status-item { display: flex; align-items: center; gap: 8px; }
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .status-dot.running { background: #f0883e; animation: pulse 1s infinite; }
+        .status-dot.success { background: #3fb950; }
+        .status-dot.failed { background: #f85149; }
+        .status-dot.idle { background: #8b949e; }
+        
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        
+        .main-content { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+        @media (max-width: 900px) { .main-content { grid-template-columns: 1fr; } }
+        
+        .file-list { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 15px; max-height: 600px; overflow-y: auto; }
+        .file-list h3 { color: #58a6ff; margin-bottom: 10px; font-size: 16px; }
+        
+        .log-panel { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 15px; }
+        .log-panel h3 { color: #58a6ff; margin-bottom: 10px; font-size: 16px; }
+        .log-content { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 15px; height: 500px; overflow-y: auto; font-family: 'Consolas', monospace; font-size: 13px; line-height: 1.6; }
+        .log-line { white-space: pre-wrap; word-break: break-all; }
+        .log-line.error { color: #f85149; }
+        .log-line.success { color: #3fb950; }
+        .log-line.info { color: #58a6ff; }
+        
+        .token-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; }
+        .token-modal.show { display: flex; }
+        .token-box { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 30px; max-width: 500px; width: 90%; }
+        .token-box h2 { color: #58a6ff; margin-bottom: 15px; }
+        .token-box p { color: #8b949e; margin-bottom: 15px; font-size: 14px; }
+        .token-box input { width: 100%; padding: 10px; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; color: #c9d1d9; margin-bottom: 15px; }
+        .token-box .btn { width: 100%; }
+        
+        .repo-input { margin-bottom: 15px; }
+        .repo-input label { display: block; margin-bottom: 5px; color: #8b949e; font-size: 14px; }
+        .repo-input input { width: 100%; padding: 10px; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; color: #c9d1d9; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Python Runner Dashboard</h1>
+    </div>
+    
+    <div class="container">
+        <div class="config-panel">
+            <h2>Configuration</h2>
+            <div class="repo-input">
+                <label>GitHub Repository (owner/repo)</label>
+                <input type="text" id="repo" placeholder="e.g. akshitkumarofficial7-ux/DDOS" value="">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>IP Address</label>
+                    <input type="text" id="ipAddress" placeholder="192.168.1.1" value="127.0.0.1">
+                </div>
+                <div class="form-group">
+                    <label>Port</label>
+                    <input type="text" id="port" placeholder="8080" value="80">
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-start" onclick="startWorkflow()">Start</button>
+                    <button class="btn btn-stop" onclick="stopWorkflow()">Stop</button>
+                    <button class="btn btn-restart" onclick="restartWorkflow()">Restart</button>
+                    <button class="btn btn-clear" onclick="clearLogs()">Clear</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-dot idle" id="statusDot"></span>
+                <span id="statusText">Idle</span>
+            </div>
+            <div class="status-item">
+                <span>Workflow: <strong id="workflowId">-</strong></span>
+            </div>
+            <div class="status-item">
+                <button class="btn btn-clear" onclick="showTokenModal()" style="padding: 5px 10px; font-size: 12px;">Set Token</button>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="file-list">
+                <h3>Logs</h3>
+                <div class="log-content" id="logContent">
+                    <div class="log-line info">Welcome to Python Runner Dashboard!</div>
+                    <div class="log-line info">1. Click "Set Token" and enter your GitHub token</div>
+                    <div class="log-line info">2. Enter your repo (owner/repo format)</div>
+                    <div class="log-line info">3. Set IP and Port</div>
+                    <div class="log-line info">4. Click Start to run all Python files</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="token-modal" id="tokenModal">
+        <div class="token-box">
+            <h2>GitHub Token</h2>
+            <p>Create at: <a href="https://github.com/settings/tokens" target="_blank" style="color: #58a6ff;">github.com/settings/tokens</a><br>
+            Select <strong>repo</strong> scope.</p>
+            <input type="password" id="githubToken" placeholder="ghp_xxxxxxxxxxxx">
+            <button class="btn btn-start" onclick="saveToken()">Save Token</button>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('gh_token') || '';
+        let repo = localStorage.getItem('gh_repo') || '';
+        let pollInterval = null;
+        
+        document.getElementById('githubToken').value = token;
+        document.getElementById('repo').value = repo;
+        
+        function showTokenModal() {
+            document.getElementById('tokenModal').classList.add('show');
+        }
+        
+        function saveToken() {
+            token = document.getElementById('githubToken').value;
+            localStorage.setItem('gh_token', token);
+            document.getElementById('tokenModal').classList.remove('show');
+            addLog('Token saved!', 'success');
+        }
+        
+        function saveRepo() {
+            repo = document.getElementById('repo').value;
+            localStorage.setItem('gh_repo', repo);
+        }
+        
+        document.getElementById('repo').addEventListener('change', saveRepo);
+        
+        function addLog(msg, type = 'info') {
+            const logContent = document.getElementById('logContent');
+            const line = document.createElement('div');
+            line.className = 'log-line ' + type;
+            line.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+            logContent.appendChild(line);
+            logContent.scrollTop = logContent.scrollHeight;
+        }
+        
+        function setStatus(status) {
+            document.getElementById('statusDot').className = 'status-dot ' + status;
+            document.getElementById('statusText').textContent = status.charAt(0).toUpperCase() + status.slice(1);
+        }
+        
+        async function githubAPI(endpoint, method, body) {
+            repo = document.getElementById('repo').value;
+            if (!repo) {
+                addLog('Please enter repository (owner/repo)', 'error');
+                return null;
+            }
+            
+            const headers = {
+                'Authorization': 'token ' + token,
+                'Accept': 'application/vnd.github.v3+json'
+            };
+            
+            if (body) headers['Content-Type'] = 'application/json';
+            
+            const response = await fetch('https://api.github.com/repos/' + repo + endpoint, {
+                method: method || 'GET',
+                headers: headers,
+                body: body ? JSON.stringify(body) : null
+            });
+            
+            if (!response.ok) {
+                const err = await response.json();
+                addLog('API Error: ' + err.message, 'error');
+                return null;
+            }
+            
+            return response.json();
+        }
+        
+        async function startWorkflow() {
+            if (!token) {
+                showTokenModal();
+                return;
+            }
+            
+            const ip = document.getElementById('ipAddress').value;
+            const port = document.getElementById('port').value;
+            
+            addLog('Starting workflow with IP: ' + ip + ', Port: ' + port, 'info');
+            setStatus('running');
+            
+            const result = await githubAPI('/actions/workflows/run-all-python.yml/dispatches', 'POST', {
+                ref: 'main',
+                inputs: {
+                    ip_address: ip,
+                    port: port
+                }
+            });
+            
+            if (result !== null) {
+                addLog('Workflow triggered!', 'success');
+                setTimeout(pollWorkflows, 2000);
+            }
+        }
+        
+        async function stopWorkflow() {
+            addLog('Stopping workflow...', 'info');
+            
+            const runs = await githubAPI('/actions/runs?branch=main&status=in_progress&per_page=1');
+            if (runs && runs.workflow_runs && runs.workflow_runs.length > 0) {
+                const runId = runs.workflow_runs[0].id;
+                await githubAPI('/actions/runs/' + runId + '/cancel', 'POST');
+                addLog('Workflow cancelled', 'success');
+                setStatus('idle');
+            } else {
+                addLog('No running workflow found', 'error');
+            }
+        }
+        
+        async function restartWorkflow() {
+            addLog('Restarting...', 'info');
+            await stopWorkflow();
+            setTimeout(startWorkflow, 2000);
+        }
+        
+        async function pollWorkflows() {
+            const runs = await githubAPI('/actions/runs?branch=main&per_page=1');
+            if (runs && runs.workflow_runs && runs.workflow_runs.length > 0) {
+                const run = runs.workflow_runs[0];
+                document.getElementById('workflowId').textContent = '#' + run.id;
+                
+                if (run.status === 'completed') {
+                    if (run.conclusion === 'success') {
+                        setStatus('success');
+                        addLog('Workflow completed!', 'success');
+                    } else {
+                        setStatus('failed');
+                        addLog('Workflow failed: ' + run.conclusion, 'error');
+                    }
+                    fetchLogs(run.id);
+                    return;
+                } else if (run.status === 'in_progress') {
+                    setStatus('running');
+                    addLog('Workflow in progress...', 'info');
+                }
+                
+                pollInterval = setTimeout(pollWorkflows, 5000);
+            }
+        }
+        
+        async function fetchLogs(runId) {
+            const jobs = await githubAPI('/actions/runs/' + runId + '/jobs');
+            if (jobs && jobs.jobs) {
+                for (const job of jobs.jobs) {
+                    for (const step of job.steps) {
+                        addLog('Step: ' + step.name + ' - ' + step.status, 'info');
+                    }
+                }
+            }
+        }
+        
+        function clearLogs() {
+            document.getElementById('logContent').innerHTML = '';
+            addLog('Logs cleared', 'info');
+        }
+        
+        if (token) addLog('Token loaded', 'success');
+        if (repo) addLog('Repository: ' + repo, 'info');
+    </script>
+</body>
+</html>
